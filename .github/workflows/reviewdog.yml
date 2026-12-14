@@ -13,7 +13,7 @@ jobs:
   typos:
     if: ${{ github.event.action != 'closed' }}
     name: Typos
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     permissions:
       contents: read
@@ -21,7 +21,7 @@ jobs:
 
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           disable-sudo: true
           egress-policy: block
@@ -36,12 +36,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: reviewdog/action-typos@d5eb1bbcd1b3bfde596f6eeb470322727862fe98 # v1.19.0
+      - uses: reviewdog/action-typos@638c4bf4eaf4b2d8a754590632810f1e2a9f2a5d # v1.21.0
 
   actionlint:
     if: ${{ github.event.action != 'closed' }}
     name: Actionlint
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     permissions:
       contents: read
@@ -49,7 +49,7 @@ jobs:
 
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           disable-sudo: true
           egress-policy: block
@@ -61,12 +61,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: reviewdog/action-actionlint@dbe5299849118fd6f099ba563d263d770955a64a # v1.73.2
+      - uses: reviewdog/action-actionlint@21b0d2b49e827194ccb5d015624c00b5a84c093b # v1.85.0
 
   credo:
     if: ${{ github.event.action != 'closed' }}
     name: 'Credo'
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     permissions:
       contents: read
@@ -74,7 +74,7 @@ jobs:
 
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -103,11 +103,11 @@ jobs:
             deps
             _build
 
-      - run: mix 'do' deps.get, deps.compile
+      - run: mix 'do' deps.get + deps.compile
 
       - uses: reviewdog/action-setup@d8a7baabd7f3e8544ee4dbde3ee41d0011c3a93f # v1.5.0
 
-      - name: 'mix credo --strict | reviewdog'
+      - name: mix credo --strict
         run: |
           mix credo suggest --strict --format=flycheck |
             reviewdog \
@@ -117,3 +117,34 @@ jobs:
               -reporter="github-pr-check" -level="error"
         env:
           REVIEWDOG_GITHUB_API_TOKEN: ${{ github.token }}
+
+  vale:
+    if: ${{ github.event.action != 'closed' }}
+    name: Vale
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: read
+      pull-requests: write # Reviewdog comments on pull requests
+
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          disable-sudo: true
+          egress-policy: block
+          allowed-endpoints: >
+            api.github.com:443
+            github.com:443
+            objects.githubusercontent.com:443
+            raw.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: vale-cli/vale-action@518a9136acc6e6668ce7c00d367051e0941e87ff # v3.0.0
+        with:
+          glob: '!{deps,_build,doc,.elixir_ls,.elixir-tools,test/support/fixtures}/**'
+          reporter: github-pr-review

@@ -1,15 +1,12 @@
 defmodule IpAccessControlPlug.MixProject do
-  @moduledoc false
-
   use Mix.Project
 
-  @app :ip_access_control
   @project_url "https://github.com/KineticCafe/ip_access_control"
-  @version "1.2.0"
+  @version "1.3.0"
 
   def project do
     [
-      app: @app,
+      app: :ip_access_control,
       description: "Restrict access to a Plug-based application using IP and CIDR access lists.",
       version: @version,
       source_url: @project_url,
@@ -24,8 +21,11 @@ defmodule IpAccessControlPlug.MixProject do
       elixirc_paths: elixirc_paths(Mix.env()),
       dialyzer: [
         plt_add_apps: [:mix],
-        plt_local_path: "priv/plts/project.plt",
-        plt_core_path: "priv/plts/core.plt"
+        plt_local_path: "priv/plts/project",
+        plt_core_path: "priv/plts/core"
+      ],
+      hex: [
+        ignore_advisories: hex_ignore_advisories()
       ]
     ]
   end
@@ -67,27 +67,29 @@ defmodule IpAccessControlPlug.MixProject do
       {:plug, "~> 1.0"},
       {:credo, "~> 1.0", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
-      {:excoveralls, "~> 0.18", only: [:test]},
       {:ex_doc, "~> 0.29", only: [:dev, :test], runtime: false},
-      {:quokka, "~> 2.6", only: [:dev, :test], runtime: false}
+      {:excoveralls, "~> 0.18", only: [:dev, :test]},
+      {:quokka, "~> 2.6", only: [:dev, :test], runtime: false},
+      {:sobelow, "~> 0.14", only: [:dev, :test]}
     ]
   end
 
   defp docs do
     [
-      main: "IpAccessControl",
+      main: "readme",
       extras: [
         "README.md",
-        "CONTRIBUTING.md": [filename: "CONTRIBUTING.md", title: "Contributing"],
-        "CODE_OF_CONDUCT.md": [filename: "CODE_OF_CONDUCT.md", title: "Code of Conduct"],
-        "CHANGELOG.md": [filename: "CHANGELOG.md", title: "CHANGELOG"],
-        "LICENCE.md": [filename: "LICENCE.md", title: "Licence"],
+        "CONTRIBUTING.md": [filename: "CONTRIBUTING", title: "Contributing"],
+        "CODE_OF_CONDUCT.md": [filename: "CODE_OF_CONDUCT", title: "Code of Conduct"],
+        "CHANGELOG.md": [filename: "CHANGELOG", title: "CHANGELOG"],
+        "LICENCE.md": [filename: "LICENCE", title: "Licence"],
+        "licences/MIT.txt": [filename: "MIT", title: "MIT License"],
         "licences/dco.txt": [filename: "dco.txt", title: "Developer Certificate of Origin"],
         "SECURITY.md": [filename: "SECURITY.md", title: "Security Policy"]
       ],
       source_ref: "v#{@version}",
       source_url: @project_url,
-      canonical: "https://hexdocs.pm/#{@app}"
+      canonical: "https://ip-access-control.hexdocs.pm/"
     ]
   end
 
@@ -95,5 +97,9 @@ defmodule IpAccessControlPlug.MixProject do
     [
       tool: ExCoveralls
     ]
+  end
+
+  defp hex_ignore_advisories do
+    []
   end
 end
