@@ -1,6 +1,5 @@
 {
   "skip_files": [
-    "lib/pagefindex/system.ex",
     "test/support"
   ],
   "terminal_options": {

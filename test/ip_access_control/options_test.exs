@@ -85,7 +85,10 @@ defmodule IpAccessControl.OptionsTest do
     end
 
     test "on_blocked atom plug" do
-      assert is_function(Options.pack(allow: [], on_blocked: :ip_access_on_blocked)[:on_blocked], 2)
+      assert is_function(
+               Options.pack(allow: [], on_blocked: :ip_access_on_blocked)[:on_blocked],
+               2
+             )
     end
 
     test "on_blocked module plug" do

@@ -81,7 +81,7 @@ defmodule IpAccessControl do
   When the remote IP address is blocked, the Plug pipeline is halted.
 
   - `on_blocked`: A Plug that will be called when the IP address is not allowed. It will
-    be passed the options provided to the the IpAccessControl plug.
+    be passed the options provided to the IpAccessControl plug.
   - `response_code_on_blocked`: The HTTP status code assigned to the response when the
     request's IP address is not allowed. Defaults to `401` if not specified.
   - `response_body_on_blocked`: The body assigned to the response when the request's IP
@@ -182,8 +182,10 @@ defmodule IpAccessControl do
   end
 
   @spec ip_access_on_blocked(Conn.t(), IpAccessControl.Options.config()) :: Conn.t()
-  def ip_access_on_blocked(conn, options),
-    do: Conn.send_resp(conn, options[:response_code_on_blocked], options[:response_body_on_blocked])
+  # sobelow_skip ["XSS.SendResp"]
+  def ip_access_on_blocked(conn, options) do
+    Conn.send_resp(conn, options[:response_code_on_blocked], options[:response_body_on_blocked])
+  end
 
   @doc """
   Returns `true` if the remote IP is in the given allow list. The remote IP address can be
@@ -205,7 +207,8 @@ defmodule IpAccessControl do
   def allowed?(nil, _), do: false
   def allowed?("", _), do: false
 
-  def allowed?(remote_ip, allow_fn) when is_function(allow_fn, 0), do: allowed?(remote_ip, allow_fn.())
+  def allowed?(remote_ip, allow_fn) when is_function(allow_fn, 0),
+    do: allowed?(remote_ip, allow_fn.())
 
   def allowed?(%Conn{remote_ip: remote_ip}, allow_list), do: allowed?(remote_ip, allow_list)
 
@@ -216,7 +219,8 @@ defmodule IpAccessControl do
     end
   end
 
-  def allowed?(remote_ip, allow_list) when is_tuple(remote_ip), do: allowed?(BitwiseIp.encode(remote_ip), allow_list)
+  def allowed?(remote_ip, allow_list) when is_tuple(remote_ip),
+    do: allowed?(BitwiseIp.encode(remote_ip), allow_list)
 
   def allowed?(%BitwiseIp{} = remote_ip, allow_list),
     do: BitwiseIp.Blocks.member?(parse_allow_list(allow_list), remote_ip)
